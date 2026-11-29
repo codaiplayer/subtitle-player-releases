@@ -59,11 +59,12 @@
   <footer>자막 재생기 · 개인이 운영하는 소규모 서비스입니다 · <a href="mailto:codai.player@gmail.com">문의</a> · <a href="https://github.com/codaiplayer/subtitle-player-releases">GitHub</a></footer>
 </main>
 <script>
-  // the newest release (pre-releases included), with a direct link to its Windows zip
-  fetch("https://api.github.com/repos/codaiplayer/subtitle-player-releases/releases?per_page=1").then((r) => r.ok ? r.json() : null)
-    .then((l) => { const j = l && l[0]; if (!j) return; document.getElementById("ver").textContent = j.tag_name + (j.prerelease ? " (실험)" : "");
+  // the newest release (pre-releases included), with a direct link to its Windows installer; the APK from the newest
+  // release that has one (desktop releases go out automatically, the APK only when it's signed on the PC)
+  fetch("https://api.github.com/repos/codaiplayer/subtitle-player-releases/releases?per_page=30").then((r) => r.ok ? r.json() : null)
+    .then((l) => { const j = l && l.find((x) => !x.draft); if (!j) return; document.getElementById("ver").textContent = j.tag_name + (j.prerelease ? " (실험)" : "");
       const win = (j.assets || []).find((a) => /Setup.*\.exe$/.test(a.name)) || (j.assets || []).find((a) => /\.(exe|zip)$/.test(a.name)); if (win) document.querySelector("a.btn.alt").href = win.browser_download_url;
-      const apk = (j.assets || []).find((a) => /\.apk$/.test(a.name)); if (apk) { const b = document.querySelector("a.btn"); b.href = apk.browser_download_url; b.textContent = "안드로이드 APK 받기"; } }).catch(() => {});
+      const apk = l.filter((x) => !x.draft).map((x) => (x.assets || []).find((a) => /\.apk$/.test(a.name))).find(Boolean); if (apk) { const b = document.querySelector("a.btn"); b.href = apk.browser_download_url; b.textContent = "안드로이드 APK 받기"; } }).catch(() => {});
 </script>
 </body>
 </html>
